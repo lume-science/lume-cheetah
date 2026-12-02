@@ -61,8 +61,6 @@ class LUMECheetahModel(
         self._state = {}
         self._final_distribution: ParticleBeam | None = None
 
-        self.update_state()
-
     def __setattr__(self, name, value):
         if name == "cheetah_initial_particles":
             # Invoke the property setter directly to bypass torch.nn.Module's __setattr__
@@ -85,9 +83,6 @@ class LUMECheetahModel(
         # track the simulator to update the state
         self._final_distribution = self.simulator.track()
 
-        # get the new state from the simulator
-        self.update_state()
-
     def _get(self, variable_names: list):
         """
         Internal method to retrieve current values for specified variables.
@@ -103,15 +98,10 @@ class LUMECheetahModel(
             Dictionary mapping variable names to their current values
         """
         # return the requested variables from the state
-        return {var: self._state[var] for var in variable_names}
-
-    def update_state(self):
-        """
-        Update the model state by reading all supported variables.
-        """
-        # get the current state from the simulator
-        for name, var in self.supported_variables.items():
-            self._state[name] = var._get(self.simulator)
+        return {
+            var: self.supported_variables[var]._get(self.simulator)
+            for var in variable_names
+        }
 
     def reset(self):
         """
@@ -119,7 +109,6 @@ class LUMECheetahModel(
         """
         self.simulator.reset()
         self._final_distribution = None
-        self.update_state()
 
     @property
     def cheetah_initial_particles(self) -> ParticleBeam:
@@ -129,7 +118,6 @@ class LUMECheetahModel(
     def cheetah_initial_particles(self, val: ParticleBeam):
         self._set_cheetah_initial_particles(val)
         self._final_distribution = self.simulator.track()
-        self.update_state()
 
     def _set_cheetah_initial_particles(self, val: ParticleBeam) -> None:
         """Store a beam without tracking; staged execution follows with set()."""

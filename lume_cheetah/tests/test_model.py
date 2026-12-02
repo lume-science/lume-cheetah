@@ -87,7 +87,17 @@ class TestLUMECheetahModel:
             model.cheetah_initial_particles = beam
             assert not torch.equal(model.get_value("beam:S1:mu_x"), initial_mu_x)
 
-        properties = ("mu_x", "mu_y", "sigma_x", "sigma_y", "sigma_tau")
+        properties = (
+            "mu_x",
+            "mu_y",
+            "sigma_x",
+            "sigma_y",
+            "sigma_tau",
+            "beta_x",
+            "beta_y",
+            "alpha_x",
+            "alpha_y",
+        )
         names = [f"beam:S1:{prop}" for prop in properties]
         assert set(model.supported_variables) == {"Q1_k", "Q1_k_readback", *names}
         values = model.get(names)
@@ -105,6 +115,10 @@ class TestLUMECheetahModel:
             "beam:S1:sigma_x",
             "beam:S1:sigma_y",
             "beam:S1:sigma_tau",
+            "beam:S1:beta_x",
+            "beam:S1:beta_y",
+            "beam:S1:alpha_x",
+            "beam:S1:alpha_y",
         ],
     )
     def test_builtin_screen_outputs_are_read_only(self, screen_model, name):
@@ -133,19 +147,57 @@ class TestLUMECheetahModel:
         with pytest.raises(ReadOnlyError):
             model.set({"Q1_k_readback": torch.tensor(3.0)})
 
-    def test_update_state_reads_external_simulator_changes(self, model):
-        model.simulator.segment.Q1.k1 = torch.tensor(3.0)
-
-        model.update_state()
-
-        assert model.get_value("Q1_k") == torch.tensor(3.0)
-
     def test_reset_restores_initial_state(self, model):
         model.set({"Q1_k": torch.tensor(2.0)})
 
         model.reset()
 
         assert model.get_value("Q1_k") == torch.tensor(1.0)
+
+    def test_get_reads_external_simulator_changes(self, model):
+        names = ["Q1_k", "Q1_k_readback"]
+        initial = model.get(names)
+        for value in initial.values():
+            torch.testing.assert_close(value, torch.tensor(1.0))
+
+        model.simulator.segment.Q1.k1 = torch.tensor(2.0)
+
+        with patch.object(
+            model.simulator, "track", wraps=model.simulator.track
+        ) as track:
+            values = model.get(names)
+            track.assert_not_called()
+
+        for name in names:
+            torch.testing.assert_close(values[name], torch.tensor(2.0))
+
+    def test_get_only_evaluates_requested_variables(self, model):
+        with (
+            patch.object(
+                CheetahWritableScalarVariable,
+                "_get",
+                autospec=True,
+                side_effect=CheetahWritableScalarVariable._get,
+            ) as requested_get,
+            patch.object(
+                CheetahReadOnlyScalarVariable,
+                "_get",
+                autospec=True,
+                side_effect=CheetahReadOnlyScalarVariable._get,
+            ) as unrequested_get,
+        ):
+            model.set({"Q1_k": torch.tensor(2.0)})
+            requested_get.assert_not_called()
+            unrequested_get.assert_not_called()
+
+            values = model.get(["Q1_k"])
+
+            requested_get.assert_called_once_with(
+                model.supported_variables["Q1_k"], model.simulator
+            )
+            unrequested_get.assert_not_called()
+            assert set(values) == {"Q1_k"}
+            torch.testing.assert_close(values["Q1_k"], torch.tensor(2.0))
 
     def test_staged_model_initial_and_final_particles(self, model):
         # Check that the initial particles are set correctly
