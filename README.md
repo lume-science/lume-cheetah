@@ -54,17 +54,13 @@ model.set({"Q1_k1": torch.tensor(2.0)})
 current_value = model.get("Q1_k1")
 print("Q1.k1 =", current_value)
 
-# Optional: sync model state if the simulator was changed externally
-model.update_state()
-
 # Optional: reset simulator + model state to initial conditions
 model.reset()
 ```
 
 `LUMECheetahModel` automatically registers read-only outputs for each screen in
 the simulator segment: `beam:<screen_name>` returns an OpenPMD `ParticleGroup`,
-and `beam:<screen_name>:<property>` returns a tensor for `mu_x`, `mu_y`, `sigma_x`,
-`sigma_y`, or `sigma_tau`. Screens must be active (`is_active=True`) to record
+and `beam:<screen_name>:<property>` returns a tensor for common beam properties (see `create_builtin_actions`). Screens must be active (`is_active=True`) to record
 beams. These outputs refresh when the model tracks or resets.
 
 ## Implementing classes for `CheetahStagedModel`
