@@ -34,10 +34,10 @@ def test_create_builtin_actions(screen_names):
     actions = create_builtin_actions(simulator)
 
     properties = (
-        "mu_x", 
-        "mu_y", 
-        "sigma_x", 
-        "sigma_y", 
+        "mu_x",
+        "mu_y",
+        "sigma_x",
+        "sigma_y",
         "sigma_tau",
         "beta_x",
         "beta_y",

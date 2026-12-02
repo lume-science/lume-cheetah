@@ -128,14 +128,14 @@ def create_builtin_actions(simulator: CheetahSimulator):
         # for each screen element in the segment create beam property variables
         if isinstance(ele, Screen) and ele.is_active:
             for prop in [
-                "mu_x", 
-                "mu_y", 
-                "sigma_x", 
-                "sigma_y", 
-                "sigma_tau", 
-                "beta_x", 
-                "beta_y", 
-                "alpha_x", 
+                "mu_x",
+                "mu_y",
+                "sigma_x",
+                "sigma_y",
+                "sigma_tau",
+                "beta_x",
+                "beta_y",
+                "alpha_x",
                 "alpha_y",
             ]:
                 actions.append(
