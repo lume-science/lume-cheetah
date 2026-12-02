@@ -87,7 +87,17 @@ class TestLUMECheetahModel:
             model.cheetah_initial_particles = beam
             assert not torch.equal(model.get_value("beam:S1:mu_x"), initial_mu_x)
 
-        properties = ("mu_x", "mu_y", "sigma_x", "sigma_y", "sigma_tau")
+        properties = (
+            "mu_x",
+            "mu_y",
+            "sigma_x",
+            "sigma_y",
+            "sigma_tau",
+            "beta_x",
+            "beta_y",
+            "alpha_x",
+            "alpha_y",
+        )
         names = [f"beam:S1:{prop}" for prop in properties]
         assert set(model.supported_variables) == {"Q1_k", "Q1_k_readback", *names}
         values = model.get(names)
@@ -105,6 +115,10 @@ class TestLUMECheetahModel:
             "beam:S1:sigma_x",
             "beam:S1:sigma_y",
             "beam:S1:sigma_tau",
+            "beam:S1:beta_x",
+            "beam:S1:beta_y",
+            "beam:S1:alpha_x",
+            "beam:S1:alpha_y",
         ],
     )
     def test_builtin_screen_outputs_are_read_only(self, screen_model, name):
