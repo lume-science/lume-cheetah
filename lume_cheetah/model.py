@@ -83,7 +83,6 @@ class LUMECheetahModel(
         # track the simulator to update the state
         self._final_distribution = self.simulator.track()
 
-
     def _get(self, variable_names: list):
         """
         Internal method to retrieve current values for specified variables.
@@ -99,7 +98,10 @@ class LUMECheetahModel(
             Dictionary mapping variable names to their current values
         """
         # return the requested variables from the state
-        return {var: self.supported_variables[var]._get(self.simulator) for var in variable_names}
+        return {
+            var: self.supported_variables[var]._get(self.simulator)
+            for var in variable_names
+        }
 
     def reset(self):
         """
