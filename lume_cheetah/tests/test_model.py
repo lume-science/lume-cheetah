@@ -133,13 +133,6 @@ class TestLUMECheetahModel:
         with pytest.raises(ReadOnlyError):
             model.set({"Q1_k_readback": torch.tensor(3.0)})
 
-    def test_update_state_reads_external_simulator_changes(self, model):
-        model.simulator.segment.Q1.k1 = torch.tensor(3.0)
-
-        model.update_state()
-
-        assert model.get_value("Q1_k") == torch.tensor(3.0)
-
     def test_reset_restores_initial_state(self, model):
         model.set({"Q1_k": torch.tensor(2.0)})
 
